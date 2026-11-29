@@ -1,108 +1,103 @@
 {
-  "generatedAt": "2026-11-29T22:50:46.205Z",
+  "generatedAt": "2026-11-29T23:08:41.894Z",
   "spotify": {
     "tracks": [
       {
-        "name": "It's Almost Like You're Here",
-        "artist": "Yndling",
-        "img": "https://i.scdn.co/image/ab67616d0000b273e1f231c1941f0209906e3672",
-        "url": "https://open.spotify.com/track/4VQO8F8rlxTRLHCB3f0hWz"
+        "name": "Casual",
+        "artist": "Alaina May",
+        "img": "https://i.scdn.co/image/ab67616d0000b273b77a3212a5791890e9339c1a",
+        "url": "https://open.spotify.com/track/2wwX8JepNp4YY8BauOrigE"
       },
       {
-        "name": "forever, with you",
-        "artist": "Paradise Blossom",
-        "img": "https://i.scdn.co/image/ab67616d0000b2737beeab3006f49f8ead2cf1a7",
-        "url": "https://open.spotify.com/track/7EJGWPM6V11qjctiMRB8RH"
+        "name": "Simple Life",
+        "artist": "Marlon Funaki",
+        "img": "https://i.scdn.co/image/ab67616d0000b273cb80890c842104e3bac8f7d3",
+        "url": "https://open.spotify.com/track/2JmAxWCYBYbWNPjgTmbxoA"
       },
       {
-        "name": "Texture 40.1 - Claudio Prc Atmospheric Mix",
-        "artist": "Joachim Spieth",
-        "img": "https://i.scdn.co/image/ab67616d0000b273ef3e950eeb9ab64b21a948ad",
-        "url": "https://open.spotify.com/track/2u8ROnAgys9J1DmBYOlMNX"
+        "name": "There's No Rush",
+        "artist": "Mild Orange",
+        "img": "https://i.scdn.co/image/ab67616d0000b2731c9d19b876e365913d09a98e",
+        "url": "https://open.spotify.com/track/1Yon8oSa0yz3rFLIxn2bT7"
       },
       {
-        "name": "Nobody's Perfect",
-        "artist": "Tokyo Tea Room",
-        "img": "https://i.scdn.co/image/ab67616d0000b273ff7263893739d89c0faf32b2",
-        "url": "https://open.spotify.com/track/4r1yQfwjeQL9xrX1fbOdsD"
-      },
-      {
-        "name": "Inner Light",
-        "artist": "Elderbrook",
-        "img": "https://i.scdn.co/image/ab67616d0000b273b0d29f52583a4d94ebc42b38",
-        "url": "https://open.spotify.com/track/40tPP3K10yMZxwnT65REKj"
-      },
-      {
-        "name": "best friend",
-        "artist": "Dev Lemons",
-        "img": "https://i.scdn.co/image/ab67616d0000b273e9210bbb5cf08d2d6d4b260e",
-        "url": "https://open.spotify.com/track/0iJIxcFyqdV8ingh6i1lvx"
-      },
-      {
-        "name": "Can I Call You Tonight?",
-        "artist": "Dayglow",
-        "img": "https://i.scdn.co/image/ab67616d0000b2735160eaecb31b739ea1c2eaa5",
-        "url": "https://open.spotify.com/track/61OJxhoY3Ix50rYVKo8zRK"
-      },
-      {
-        "name": "No Voices",
-        "artist": "infime",
-        "img": "https://i.scdn.co/image/ab67616d0000b273d1008d3c810e93d50140b967",
-        "url": "https://open.spotify.com/track/7yRwLhz1ybHIYP6fEldduW"
-      },
-      {
-        "name": "always be yours",
+        "name": "not going home yet",
         "artist": "Shroomyland",
-        "img": "https://i.scdn.co/image/ab67616d0000b27355d6d6ecc40619cdc40ceddc",
-        "url": "https://open.spotify.com/track/4KiefWUNPrVTJpJ8s33Yl6"
+        "img": "https://i.scdn.co/image/ab67616d0000b2733c6f87a48ceeb0c1cbe4d68b",
+        "url": "https://open.spotify.com/track/0xtNyKVvcgFbHigpNSahRg"
       },
       {
-        "name": "silk",
-        "artist": "TRAVEL BUREAU",
-        "img": "https://i.scdn.co/image/ab67616d0000b2733f62bd711d6a7e1f44e5638f",
-        "url": "https://open.spotify.com/track/2StoHVfWZGwrAKq3wDoHQb"
+        "name": "Twelve Meters Apart",
+        "artist": "Meanetik",
+        "img": "https://i.scdn.co/image/ab67616d0000b2734978af3fa38c3382fb5f79c0",
+        "url": "https://open.spotify.com/track/285MrMIWHqzSVMpSJEXbHJ"
+      },
+      {
+        "name": "Luminescence",
+        "artist": "Tape Arcade",
+        "img": "https://i.scdn.co/image/ab67616d0000b273878d72330af9b078b3f05588",
+        "url": "https://open.spotify.com/track/6XtQqFBMBbmUZdJyz2VNYS"
+      },
+      {
+        "name": "WORKIN' 4 U",
+        "artist": "LAZARUS",
+        "img": "https://i.scdn.co/image/ab67616d0000b2733f1e95696e0c03eb66815eeb",
+        "url": "https://open.spotify.com/track/0sby7F3LYd09fA5hODyZHW"
+      },
+      {
+        "name": "Noire Clarinet",
+        "artist": "Andrew Hale",
+        "img": "https://i.scdn.co/image/ab67616d0000b273b1331a928ac09ac850ac6754",
+        "url": "https://open.spotify.com/track/6GvEXblhccJum69Wxv9Irx"
+      },
+      {
+        "name": "Another Day in Paradise - 2016 Remaster",
+        "artist": "Phil Collins",
+        "img": "https://i.scdn.co/image/ab67616d0000b2737624d538b596bfdf565184a6",
+        "url": "https://open.spotify.com/track/1NCuYqMc8hKMb4cpNTcJbD"
+      },
+      {
+        "name": "One Day",
+        "artist": "Luis Junior",
+        "img": "https://i.scdn.co/image/ab67616d0000b273e56383baf6be5d3e95991286",
+        "url": "https://open.spotify.com/track/7r09MgJeUGLr46qJAwWQIn"
       }
     ],
     "artists": [
+      {
+        "name": "Marlon Funaki",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb712c7cd98ae745930f1e86a6",
+        "url": "https://open.spotify.com/artist/3BcSXip92N0HwJRA9sVmP6"
+      },
+      {
+        "name": "Phil Collins",
+        "img": "https://i.scdn.co/image/ab6761610000e5ebe1b4af6dd9cad1b03d03218d",
+        "url": "https://open.spotify.com/artist/4lxfqrEsLX6N1N4OCSkILp"
+      },
+      {
+        "name": "Alaina May",
+        "img": "https://i.scdn.co/image/ab6761610000e5ebbade60f72a7e9e8ad1e5d675",
+        "url": "https://open.spotify.com/artist/2ajMOVSXSjHyFhSnzBKBTb"
+      },
+      {
+        "name": "Meanetik",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb79daf574a7890f0817afcad8",
+        "url": "https://open.spotify.com/artist/1UgN7n2FZqB48m0Eh2w0HE"
+      },
+      {
+        "name": "LAZARUS",
+        "img": "https://i.scdn.co/image/ab6761610000e5ebd623ab93834f8e0dd1d7899b",
+        "url": "https://open.spotify.com/artist/4CvrHNjaC6zfVTNb77mMVl"
+      },
       {
         "name": "Yndling",
         "img": "https://i.scdn.co/image/ab6761610000e5eb5bf4462ddbece4c04f8126f0",
         "url": "https://open.spotify.com/artist/2X2ErfWZbEsawLjylqXM3m"
       },
       {
-        "name": "Ludwig Göransson",
-        "img": "https://i.scdn.co/image/e7a97b420e09f4f125cd3e14fca5e7ea174e74e0",
-        "url": "https://open.spotify.com/artist/24eDfi2MSYo3A87hCcgpIL"
-      },
-      {
-        "name": "Dev Lemons",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb27e3c8110c8a6d18bf3c1534",
-        "url": "https://open.spotify.com/artist/5zbFRbEu3FDkqN4j1awLLO"
-      },
-      {
-        "name": "M83",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb961ef259d6d8101edd2f80c0",
-        "url": "https://open.spotify.com/artist/63MQldklfxkjYDoUE4Tppz"
-      },
-      {
-        "name": "Enrico Pieranunzi",
-        "img": "https://i.scdn.co/image/ab6761610000e5ebfcad0c115a55aedcae7c14c1",
-        "url": "https://open.spotify.com/artist/5vACdMa2kY7jHnlJwqYRKP"
-      },
-      {
-        "name": "Ennio Morricone",
-        "img": "https://i.scdn.co/image/ab6761610000e5ebd0430d67cd189b4b54dcf6f9",
-        "url": "https://open.spotify.com/artist/1nIUhcKHnK6iyumRyoV68C"
-      },
-      {
-        "name": "Hans Zimmer",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb371632043a8c12bb7eeeaf9d",
-        "url": "https://open.spotify.com/artist/0YC192cP3KPCRWx8zr8MfZ"
-      },
-      {
-        "name": "Shroomyland",
-        "img": "https://i.scdn.co/image/ab6761610000e5ebf8eaa347e0712a342dbb1827",
-        "url": "https://open.spotify.com/artist/4SIfJ50jBkaEq00NKwEjij"
+        "name": "Nature Sounds",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb46e709609e25e8fa54637a3e",
+        "url": "https://open.spotify.com/artist/4NqS7DbPFYwZmniGHCPMpm"
       },
       {
         "name": "Tokyo Tea Room",
@@ -110,9 +105,14 @@
         "url": "https://open.spotify.com/artist/3lzTKwFsOqxtp5cLJ2qbSD"
       },
       {
-        "name": "Meanetik",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb79daf574a7890f0817afcad8",
-        "url": "https://open.spotify.com/artist/1UgN7n2FZqB48m0Eh2w0HE"
+        "name": "M83",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb961ef259d6d8101edd2f80c0",
+        "url": "https://open.spotify.com/artist/63MQldklfxkjYDoUE4Tppz"
+      },
+      {
+        "name": "TRAVEL BUREAU",
+        "img": "https://i.scdn.co/image/ab6761610000e5ebf5651d6e3c4a7369876bf33f",
+        "url": "https://open.spotify.com/artist/008OLJeMPEeLp6Rc1bcWAl"
       }
     ]
   },
