@@ -1,23 +1,53 @@
-// Fetches Spotify + Letterboxd stats, merges manually-curated books/games from
-// data/manual.json, and writes data/stats.json for the static site.
+// Fetches Spotify top tracks/artists and the Letterboxd diary (RSS), merges the
+// manually curated Letterboxd top four, books and games from data/manual.json,
+// and writes data/stats.json for the static site.
 //
-// Sections that fail to fetch fall back to the values already in data/stats.json,
-// so a flaky run never wipes good data. Exits non-zero only if a section fails
-// and there is nothing to fall back to.
+// Failure handling:
+//   * A live source (Spotify, Letterboxd RSS) that fails keeps its values from the
+//     previous data/stats.json, so a flaky run never wipes good data.
+//   * Any such fallback still makes the script exit non-zero at the end, after the
+//     file is written. The run shows as failed and GitHub emails you, instead of a
+//     green run that silently changed nothing (which is what happened Sept to Nov 2026).
+//   * If nothing has changed for HEARTBEAT_DAYS, stats.json is rewritten anyway with a
+//     new generatedAt. That commit counts as repository activity, so GitHub never
+//     auto-disables the scheduled workflow (it does that after 60 days without commits).
+//
+// The Letterboxd profile page is not scraped any more: it returns 403 to requests
+// from GitHub's runners. The top four now live in data/manual.json.
 //
 // Env vars: SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN,
 //           LETTERBOXD_USERNAME, TMDB_API_KEY (optional), RAWG_API_KEY (optional)
 
 const axios = require('axios');
-const cheerio = require('cheerio');
 const Parser = require('rss-parser');
 const fs = require('fs');
 const path = require('path');
 
-const parser = new Parser();
+const parser = new Parser({ timeout: 20000 });
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const STATS_PATH = path.join(DATA_DIR, 'stats.json');
 const MANUAL_PATH = path.join(DATA_DIR, 'manual.json');
+const HEARTBEAT_DAYS = 30;
+const HTTP_TIMEOUT_MS = 20000;
+
+// --- ERROR REPORTING ---
+
+// axios errors only say "Request failed with status code 400"; the useful part
+// (e.g. Spotify's {"error":"invalid_grant"}) is in the response body.
+const describeError = (e) => {
+    const status = e.response?.status;
+    let body = e.response?.data;
+    if (body && typeof body !== 'string') body = JSON.stringify(body);
+    if (body) body = body.replace(/\s+/g, ' ').slice(0, 300);
+    return [status ? `HTTP ${status}` : null, body || e.message].filter(Boolean).join(': ');
+};
+
+// Lines starting with ::error:: show up as annotations on the run's summary page.
+const problems = [];
+const reportProblem = (source, message) => {
+    problems.push(`${source}: ${message}`);
+    console.log(`::error title=${source}::${message}`);
+};
 
 // --- ENRICHMENT HELPERS ---
 
@@ -25,7 +55,7 @@ const MANUAL_PATH = path.join(DATA_DIR, 'manual.json');
 const getBookDetails = async (title, author) => {
     try {
         const query = encodeURIComponent(`title:${title} author:${author}`);
-        const res = await axios.get(`https://openlibrary.org/search.json?q=${query}&limit=1`);
+        const res = await axios.get(`https://openlibrary.org/search.json?q=${query}&limit=1`, { timeout: HTTP_TIMEOUT_MS });
         if (res.data.docs.length > 0) {
             const book = res.data.docs[0];
             return {
@@ -33,7 +63,7 @@ const getBookDetails = async (title, author) => {
                 link: `https://openlibrary.org${book.key}`
             };
         }
-    } catch (e) { console.error(`Book lookup failed for ${title}:`, e.message); }
+    } catch (e) { console.error(`Book lookup failed for ${title}: ${describeError(e)}`); }
     return { cover: null, link: null };
 };
 
@@ -41,114 +71,99 @@ const getBookDetails = async (title, author) => {
 const getGameDetails = async (name) => {
     try {
         if (!process.env.RAWG_API_KEY) return { cover: null };
-        const res = await axios.get(`https://api.rawg.io/api/games?key=${process.env.RAWG_API_KEY}&search=${encodeURIComponent(name)}&page_size=1`);
+        const res = await axios.get(`https://api.rawg.io/api/games?key=${process.env.RAWG_API_KEY}&search=${encodeURIComponent(name)}&page_size=1`, { timeout: HTTP_TIMEOUT_MS });
         if (res.data.results.length > 0) {
             return { cover: res.data.results[0].background_image };
         }
-    } catch (e) { console.error(`Game lookup failed for ${name}:`, e.message); }
+    } catch (e) { console.error(`Game lookup failed for ${name}: ${describeError(e)}`); }
     return { cover: null };
+};
+
+// 3. Movie Poster Lookup (TMDB - Requires Free Key)
+const getMoviePoster = async (title) => {
+    try {
+        if (!process.env.TMDB_API_KEY) return null;
+        const res = await axios.get(`https://api.themoviedb.org/3/search/movie?api_key=${process.env.TMDB_API_KEY}&query=${encodeURIComponent(title)}`, { timeout: HTTP_TIMEOUT_MS });
+        if (res.data.results.length > 0 && res.data.results[0].poster_path) {
+            return `https://image.tmdb.org/t/p/w500${res.data.results[0].poster_path}`;
+        }
+    } catch (e) { console.error(`TMDB lookup failed for ${title}: ${describeError(e)}`); }
+    return null;
 };
 
 // --- MEDIA HELPERS ---
 
 const fetchSpotify = async () => {
-    const basic = Buffer.from(`${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`).toString('base64');
+    const { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN } = process.env;
+    if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET || !SPOTIFY_REFRESH_TOKEN) {
+        throw new Error('SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET or SPOTIFY_REFRESH_TOKEN is not set.');
+    }
+
+    const basic = Buffer.from(`${SPOTIFY_CLIENT_ID.trim()}:${SPOTIFY_CLIENT_SECRET.trim()}`).toString('base64');
     const params = new URLSearchParams();
     params.append('grant_type', 'refresh_token');
-    params.append('refresh_token', process.env.SPOTIFY_REFRESH_TOKEN.trim());
+    params.append('refresh_token', SPOTIFY_REFRESH_TOKEN.trim());
 
-    const tokenRes = await axios.post('https://accounts.spotify.com/api/token', params, {
-        headers: { 'Authorization': `Basic ${basic}`, 'Content-Type': 'application/x-www-form-urlencoded' }
-    });
+    let token;
+    try {
+        const tokenRes = await axios.post('https://accounts.spotify.com/api/token', params, {
+            headers: { 'Authorization': `Basic ${basic}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+            timeout: HTTP_TIMEOUT_MS
+        });
+        token = tokenRes.data.access_token;
+    } catch (e) {
+        // Spotify refresh tokens expire 6 months after the original sign in and come
+        // back as 400 invalid_grant. Refreshing does not extend that lifetime.
+        if (e.response?.data?.error === 'invalid_grant') {
+            throw new Error(`Refresh token rejected (${describeError(e)}). It has expired or been revoked: ` +
+                'run "npm run spotify-token" on your computer and paste the new token into the ' +
+                'SPOTIFY_REFRESH_TOKEN repository secret.');
+        }
+        throw new Error(`Token refresh failed: ${describeError(e)}`);
+    }
 
-    const token = tokenRes.data.access_token;
-    const [tracksRes, artistsRes] = await Promise.all([
-        axios.get('https://api.spotify.com/v1/me/top/tracks?time_range=short_term&limit=10', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('https://api.spotify.com/v1/me/top/artists?time_range=short_term&limit=10', { headers: { Authorization: `Bearer ${token}` } })
-    ]);
+    const auth = { headers: { Authorization: `Bearer ${token}` }, timeout: HTTP_TIMEOUT_MS };
+    let tracksRes, artistsRes;
+    try {
+        [tracksRes, artistsRes] = await Promise.all([
+            axios.get('https://api.spotify.com/v1/me/top/tracks?time_range=short_term&limit=10', auth),
+            axios.get('https://api.spotify.com/v1/me/top/artists?time_range=short_term&limit=10', auth)
+        ]);
+    } catch (e) {
+        throw new Error(`Top tracks/artists request failed: ${describeError(e)}`);
+    }
 
     return {
         tracks: tracksRes.data.items.map(t => ({ name: t.name, artist: t.artists[0].name, img: t.album.images[0]?.url || null, url: t.external_urls.spotify })),
-        artists: artistsRes.data.items.map(a => ({ name: a.name, img: a.images[0]?.url || null, url: a.external_urls.spotify }))
+        artists: artistsRes.data.items.map(a => ({ name: a.name, img: a.images?.[0]?.url || null, url: a.external_urls.spotify }))
     };
 };
 
-const fetchLetterboxd = async () => {
-    const username = process.env.LETTERBOXD_USERNAME;
-    const BASE_URL = 'https://letterboxd.com';
+const fetchLetterboxdDiary = async () => {
+    const username = process.env.LETTERBOXD_USERNAME?.trim();
+    if (!username) throw new Error('LETTERBOXD_USERNAME is not set.');
 
-    const profilePage = await axios.get(`${BASE_URL}/${username}/`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36' }
-    });
-    const $ = cheerio.load(profilePage.data);
-    const topFour = [];
+    const feed = await parser.parseURL(`https://letterboxd.com/${username}/rss/`);
+    const starRegex = /(★{1,5}½?)|(½)/;
 
-    $('.favourite-production-poster-container').each((i, el) => {
-        // 1. Get the Link from the data-target-link or the <a> tag
-        const container = $(el).find('.react-component');
-        let relativeLink = container.attr('data-target-link') || $(el).find('a').attr('href');
+    // Lists also appear in the feed; only diary entries link to /<user>/film/...
+    return feed.items
+        .filter(item => item.link && item.link.includes('/film/'))
+        .slice(0, 12)
+        .map(item => {
+            const rating = (item.title.match(starRegex) || ['No rating'])[0];
+            const match = (item.content || '').match(/src="([^"]+)"/);
 
-        // Clean up the link to avoid "undefined"
-        const link = relativeLink ? `${BASE_URL}${relativeLink}` : null;
-
-        // 2. Get the Poster
-        const img = $(el).find('img');
-        let poster = '';
-
-        // Priority: srcset (high res) -> src (standard) -> data-poster-url (backup)
-        const srcset = img.attr('srcset');
-        if (srcset) {
-            const parts = srcset.split(',');
-            poster = parts[parts.length - 1].trim().split(' ')[0];
-        } else {
-            poster = img.attr('src') || container.attr('data-poster-url');
-        }
-
-        // If it's still a relative path, prepend the Letterboxd domain
-        if (poster && poster.startsWith('/')) {
-            poster = `https://a.ltrbxd.com${poster}`;
-        }
-
-        topFour.push({
-            title: img.attr('alt') ? img.attr('alt').replace('Poster for ', '') : 'Unknown Film',
-            poster: poster,
-            link: link
+            return {
+                // RSS titles look like "I, Tonya, 2017 - ★★★★": strip the trailing
+                // ", YYYY - rating" rather than splitting on the first comma
+                title: item.title.replace(/,\s*\d{4}(\s*-\s*.*)?$/, '').replace(starRegex, '').trim(),
+                rating,
+                poster: match ? match[1] : null,
+                link: item.link,
+                watchedDate: item.pubDate
+            };
         });
-    });
-
-    // Activity Section (First 12)
-    const feed = await parser.parseURL(`${BASE_URL}/${username}/rss/`);
-    const activity = feed.items.slice(0, 12).map(item => {
-        const starRegex = /(★{1,5}½?)|(½)/;
-        const rating = (item.title.match(starRegex) || ['No rating'])[0];
-
-        const imgRegex = /src="([^"]+)"/;
-        const match = item.content.match(imgRegex);
-        const posterUrl = match ? match[1] : null;
-
-        return {
-            // RSS titles look like "I, Tonya, 2017 - ★★★★" — strip the trailing
-            // ", YYYY - rating" rather than splitting on the first comma
-            title: item.title.replace(/,\s*\d{4}(\s*-\s*.*)?$/, '').replace(starRegex, '').trim(),
-            rating,
-            poster: posterUrl,
-            link: item.link,
-            watchedDate: item.pubDate
-        };
-    });
-
-    return { topFour, activity };
-};
-
-const getMoviePoster = async (title) => {
-    try {
-        if (!process.env.TMDB_API_KEY) return null;
-        const res = await axios.get(`https://api.themoviedb.org/3/search/movie?api_key=${process.env.TMDB_API_KEY}&query=${encodeURIComponent(title)}`);
-        if (res.data.results.length > 0 && res.data.results[0].poster_path) {
-            return `https://image.tmdb.org/t/p/w500${res.data.results[0].poster_path}`;
-        }
-    } catch (e) { console.error(`TMDB lookup failed for ${title}:`, e.message); }
-    return null;
 };
 
 // --- MAIN ---
@@ -159,44 +174,35 @@ const main = async () => {
 
     const manual = JSON.parse(fs.readFileSync(MANUAL_PATH, 'utf8'));
 
-    // 1. Spotify (fall back to previous run on failure)
+    // 1. Spotify (fall back to the previous run on failure)
     let spotify = previous?.spotify || null;
     try {
         spotify = await fetchSpotify();
         console.log(`Spotify: ${spotify.tracks.length} tracks, ${spotify.artists.length} artists`);
     } catch (e) {
-        console.error('Spotify fetch failed, keeping previous data:', e.message);
+        reportProblem('Spotify', `${e.message} Keeping previous data.`);
     }
 
-    // 2. Letterboxd (fall back per sub-section: a bot-detection page can return
-    //    200 with nothing to scrape, so empty results also count as a failure)
-    let letterboxd = previous?.letterboxd || null;
+    // 2. Letterboxd diary from RSS (an empty feed also counts as a failure)
+    let activity = previous?.letterboxd?.activity || [];
     try {
-        const fresh = await fetchLetterboxd();
-        letterboxd = {
-            topFour: fresh.topFour.length ? fresh.topFour : (letterboxd?.topFour || []),
-            activity: fresh.activity.length ? fresh.activity : (letterboxd?.activity || [])
-        };
-        console.log(`Letterboxd: ${fresh.topFour.length} favourites, ${fresh.activity.length} diary entries`);
+        const fresh = await fetchLetterboxdDiary();
+        if (!fresh.length) throw new Error('RSS feed had no diary entries.');
+        activity = fresh;
+        console.log(`Letterboxd: ${fresh.length} diary entries`);
     } catch (e) {
-        console.error('Letterboxd fetch failed, keeping previous data:', e.message);
+        reportProblem('Letterboxd', `RSS fetch failed: ${describeError(e)}. Keeping previous data.`);
     }
 
-    // 3. Self-healing: the profile scrape returns lazy-load placeholders for the
-    //    top four, so reuse the previous run's healed poster, then fall back to TMDB
-    if (letterboxd?.topFour) {
-        for (const movie of letterboxd.topFour) {
-            if (!movie.poster || movie.poster.includes('empty-poster')) {
-                const prev = previous?.letterboxd?.topFour?.find(m => m.title === movie.title);
-                if (prev?.poster && !prev.poster.includes('empty-poster')) {
-                    movie.poster = prev.poster;
-                    continue;
-                }
-                console.log(`Healing broken poster for: ${movie.title}`);
-                const fixedPoster = await getMoviePoster(movie.title);
-                if (fixedPoster) movie.poster = fixedPoster;
-            }
+    // 3. Letterboxd top four: manual list; fill missing posters from previous run, then TMDB
+    const topFour = [];
+    for (const entry of manual.letterboxdTopFour || []) {
+        const film = { ...entry };
+        if (!film.poster) {
+            const prev = previous?.letterboxd?.topFour?.find(m => m.title === film.title);
+            film.poster = prev?.poster || await getMoviePoster(film.title);
         }
+        topFour.push(film);
     }
 
     // 4. Books: manual list; fill missing covers from previous run, then Open Library
@@ -238,24 +244,37 @@ const main = async () => {
     }
 
     if (!spotify) throw new Error('No Spotify data and no previous stats.json to fall back to.');
-    if (!letterboxd) throw new Error('No Letterboxd data and no previous stats.json to fall back to.');
 
-    const result = { spotify, letterboxd, books, games };
+    const result = { spotify, letterboxd: { topFour, activity }, books, games };
 
-    // Skip the write (and therefore the commit) when nothing actually changed
+    // 6. Write when the data changed, or as a heartbeat when it has not changed for a while
+    let write = true;
     if (previous) {
         const { generatedAt, ...prevData } = previous;
         if (JSON.stringify(prevData) === JSON.stringify(result)) {
-            console.log('No changes since last run; leaving stats.json untouched.');
-            return;
+            const ageDays = (Date.now() - Date.parse(generatedAt)) / 86400000;
+            if (ageDays >= HEARTBEAT_DAYS) {
+                console.log(`No changes for ${Math.floor(ageDays)} days; refreshing generatedAt as a heartbeat.`);
+            } else {
+                console.log('No changes since last run; leaving stats.json untouched.');
+                write = false;
+            }
         }
     }
 
-    fs.writeFileSync(STATS_PATH, JSON.stringify({ generatedAt: new Date().toISOString(), ...result }, null, 2) + '\n');
-    console.log(`Wrote ${STATS_PATH}`);
+    if (write) {
+        fs.writeFileSync(STATS_PATH, JSON.stringify({ generatedAt: new Date().toISOString(), ...result }, null, 2) + '\n');
+        console.log(`Wrote ${STATS_PATH}`);
+    }
+
+    if (problems.length) {
+        console.error(`\n${problems.length} source(s) failed; see the errors above. Exiting with failure so GitHub notifies you.`);
+        process.exitCode = 1;
+    }
 };
 
 main().catch(err => {
+    console.log(`::error title=fetch-stats::${err.message}`);
     console.error('fetch-stats failed:', err.message);
     process.exit(1);
 });

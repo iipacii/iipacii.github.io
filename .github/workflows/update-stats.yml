@@ -2,8 +2,9 @@ name: Update stats
 
 on:
   schedule:
-    # Every 12 hours (UTC). GitHub may delay scheduled runs by a few minutes.
-    - cron: '17 5,17 * * *'
+    # Every other day at 14:23 UTC (about 9:23 AM Eastern). GitHub may delay scheduled runs.
+    # "*/2" counts days of the month, so a 31-day month runs on both the 31st and the 1st.
+    - cron: '23 14 */2 * *'
   workflow_dispatch:
 
 permissions:
@@ -17,15 +18,17 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
 
+      # Exits non-zero when a source fails, so the run turns red and GitHub emails you.
+      # It still writes whatever it could refresh, and the next step commits that.
       - name: Fetch stats
         run: node scripts/fetch-stats.js
         env:
@@ -37,6 +40,7 @@ jobs:
           RAWG_API_KEY: ${{ secrets.RAWG_API_KEY }}
 
       - name: Commit stats.json if changed
+        if: ${{ !cancelled() }}
         run: |
           git add data/stats.json
           if git diff --staged --quiet; then
