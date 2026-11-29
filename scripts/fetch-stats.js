@@ -93,6 +93,30 @@ const getMoviePoster = async (title) => {
 
 // --- MEDIA HELPERS ---
 
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+// GET a Spotify Web API URL, retrying 429 and 5xx responses (honouring Retry-After,
+// capped at 30s). Spotify answers 503 "Turnstile Unavailable" when it is overloaded
+// or when requests arrive in parallel.
+const SPOTIFY_ATTEMPTS = 4;
+const spotifyGet = async (url, token, label) => {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return await axios.get(url, { headers: { Authorization: `Bearer ${token}` }, timeout: HTTP_TIMEOUT_MS });
+        } catch (e) {
+            const status = e.response?.status;
+            const retryable = status === 429 || status >= 500 || !e.response;
+            if (!retryable || attempt === SPOTIFY_ATTEMPTS) {
+                throw new Error(`${label} request failed after ${attempt} attempt(s): ${describeError(e)}.`);
+            }
+            const retryAfter = Number(e.response?.headers?.['retry-after']);
+            const waitMs = Math.min(retryAfter > 0 ? retryAfter * 1000 : 3000 * attempt, 30000);
+            console.log(`${label}: ${describeError(e)}; retrying in ${Math.round(waitMs / 1000)}s (attempt ${attempt + 1} of ${SPOTIFY_ATTEMPTS})`);
+            await sleep(waitMs);
+        }
+    }
+};
+
 const fetchSpotify = async () => {
     const { SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN } = process.env;
     if (!SPOTIFY_CLIENT_ID || !SPOTIFY_CLIENT_SECRET || !SPOTIFY_REFRESH_TOKEN) {
@@ -122,16 +146,9 @@ const fetchSpotify = async () => {
         throw new Error(`Token refresh failed: ${describeError(e)}`);
     }
 
-    const auth = { headers: { Authorization: `Bearer ${token}` }, timeout: HTTP_TIMEOUT_MS };
-    let tracksRes, artistsRes;
-    try {
-        [tracksRes, artistsRes] = await Promise.all([
-            axios.get('https://api.spotify.com/v1/me/top/tracks?time_range=short_term&limit=10', auth),
-            axios.get('https://api.spotify.com/v1/me/top/artists?time_range=short_term&limit=10', auth)
-        ]);
-    } catch (e) {
-        throw new Error(`Top tracks/artists request failed: ${describeError(e)}`);
-    }
+    // One request at a time: parallel calls get 503 "Turnstile Unavailable" from Spotify.
+    const tracksRes = await spotifyGet('https://api.spotify.com/v1/me/top/tracks?time_range=short_term&limit=10', token, 'Top tracks');
+    const artistsRes = await spotifyGet('https://api.spotify.com/v1/me/top/artists?time_range=short_term&limit=10', token, 'Top artists');
 
     return {
         tracks: tracksRes.data.items.map(t => ({ name: t.name, artist: t.artists[0].name, img: t.album.images[0]?.url || null, url: t.external_urls.spotify })),
