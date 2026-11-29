@@ -76,6 +76,20 @@ const page = (res, status, message) => {
     res.end(`<!doctype html><title>Spotify token</title><body style="font:16px system-ui;padding:3em">${message}</body>`);
 };
 
+// Parse a JSON response, or explain exactly what came back instead
+// (for example a Cloudflare/Turnstile bot check page rather than Spotify's API).
+const readJson = async (res, step) => {
+    const text = await res.text();
+    try {
+        return JSON.parse(text);
+    } catch {
+        const h = (name) => res.headers.get(name) || '-';
+        throw new Error(`${step} did not return JSON.\n` +
+            `  HTTP ${res.status} | content-type: ${h('content-type')} | server: ${h('server')} | cf-ray: ${h('cf-ray')}\n` +
+            `  Body starts: ${text.replace(/\s+/g, ' ').slice(0, 400)}`);
+    }
+};
+
 const finish = (code) => {
     server.close();
     clearTimeout(timer);
@@ -111,26 +125,31 @@ const server = http.createServer(async (req, res) => {
                 redirect_uri: redirectUri
             })
         });
-        const tokens = await tokenRes.json();
+        const tokens = await readJson(tokenRes, 'Token exchange (accounts.spotify.com/api/token)');
         if (!tokenRes.ok || !tokens.refresh_token) {
             throw new Error(`token exchange failed (HTTP ${tokenRes.status}): ${JSON.stringify(tokens)}`);
         }
 
-        // Prove the new token can read what the stats workflow needs
-        const topRes = await fetch('https://api.spotify.com/v1/me/top/tracks?time_range=short_term&limit=1', {
-            headers: { Authorization: `Bearer ${tokens.access_token}` }
-        });
-        const top = await topRes.json();
-        if (!topRes.ok) throw new Error(`top tracks check failed (HTTP ${topRes.status}): ${JSON.stringify(top)}`);
-        const track = top.items?.[0];
-
         page(res, 200, 'Done. Go back to the terminal for your refresh token, then close this tab.');
-        console.log('\nSigned in. Top tracks check passed' +
-            (track ? ` (current top track: ${track.name} by ${track.artists[0].name}).` : '.'));
-        console.log('\nNew refresh token:\n');
+        console.log('\nSigned in. New refresh token:\n');
         console.log(tokens.refresh_token);
         console.log('\nPaste it into GitHub: repo Settings > Secrets and variables > Actions >');
         console.log('SPOTIFY_REFRESH_TOKEN > Update secret. It expires in about 6 months.');
+
+        // Prove the new token can read what the stats workflow needs. A failure here
+        // does not make the refresh token above invalid.
+        try {
+            const topRes = await fetch('https://api.spotify.com/v1/me/top/tracks?time_range=short_term&limit=1', {
+                headers: { Authorization: `Bearer ${tokens.access_token}` }
+            });
+            const top = await readJson(topRes, 'Top tracks check (api.spotify.com/v1/me/top/tracks)');
+            if (!topRes.ok) throw new Error(`Top tracks check failed (HTTP ${topRes.status}): ${JSON.stringify(top)}`);
+            const track = top.items?.[0];
+            console.log('\nTop tracks check passed' +
+                (track ? ` (current top track: ${track.name} by ${track.artists[0].name}).` : '.'));
+        } catch (e) {
+            console.error(`\nWarning, the token was issued but the check call failed: ${e.message}`);
+        }
         finish(0);
     } catch (e) {
         page(res, 500, 'Something went wrong. Check the terminal.');
