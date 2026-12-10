@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T03:39:42.749Z",
+  "generatedAt": "2026-12-10T05:07:20.189Z",
   "spotify": {
     "tracks": [
       {
@@ -15,28 +15,28 @@
         "url": "https://open.spotify.com/track/6Yqmv7XJLCrQEauMbPGZSw"
       },
       {
+        "name": "Your God Is Sleeping",
+        "artist": "The Behemoth! Collective",
+        "img": "https://i.scdn.co/image/ab67616d0000b2739f3c116e36beab62bf7bc022",
+        "url": "https://open.spotify.com/track/39XZZ7sTlVKb4GR6rN2v5l"
+      },
+      {
+        "name": "Viv's Behemoth! - Vascular",
+        "artist": "The Behemoth! Collective",
+        "img": "https://i.scdn.co/image/ab67616d0000b2739f3c116e36beab62bf7bc022",
+        "url": "https://open.spotify.com/track/0utfXVcFtq6sCXp8ds68Op"
+      },
+      {
+        "name": "Serian Suite",
+        "artist": "The Behemoth! Collective",
+        "img": "https://i.scdn.co/image/ab67616d0000b2739f3c116e36beab62bf7bc022",
+        "url": "https://open.spotify.com/track/51NC8jPP2oKWUuhoDQleg5"
+      },
+      {
         "name": "There's No Rush",
         "artist": "Mild Orange",
         "img": "https://i.scdn.co/image/ab67616d0000b2731c9d19b876e365913d09a98e",
         "url": "https://open.spotify.com/track/1Yon8oSa0yz3rFLIxn2bT7"
-      },
-      {
-        "name": "Twelve Meters Apart",
-        "artist": "Meanetik",
-        "img": "https://i.scdn.co/image/ab67616d0000b2734978af3fa38c3382fb5f79c0",
-        "url": "https://open.spotify.com/track/285MrMIWHqzSVMpSJEXbHJ"
-      },
-      {
-        "name": "not going home yet",
-        "artist": "Shroomyland",
-        "img": "https://i.scdn.co/image/ab67616d0000b2733c6f87a48ceeb0c1cbe4d68b",
-        "url": "https://open.spotify.com/track/0xtNyKVvcgFbHigpNSahRg"
-      },
-      {
-        "name": "Luminescence",
-        "artist": "Tape Arcade",
-        "img": "https://i.scdn.co/image/ab67616d0000b273878d72330af9b078b3f05588",
-        "url": "https://open.spotify.com/track/6XtQqFBMBbmUZdJyz2VNYS"
       },
       {
         "name": "Zion",
@@ -45,16 +45,16 @@
         "url": "https://open.spotify.com/track/7isVtUtibpSO2eVSkSJcc6"
       },
       {
-        "name": "Another Day in Paradise - 2016 Remaster",
-        "artist": "Phil Collins",
-        "img": "https://i.scdn.co/image/ab67616d0000b2737624d538b596bfdf565184a6",
-        "url": "https://open.spotify.com/track/1NCuYqMc8hKMb4cpNTcJbD"
+        "name": "Yellow",
+        "artist": "Coldplay",
+        "img": "https://i.scdn.co/image/ab67616d0000b2733f5dc0fa4526c8378f1b06a3",
+        "url": "https://open.spotify.com/track/1aUTJpaxVd8LpUfbb19wZH"
       },
       {
-        "name": "Your God Is Sleeping",
-        "artist": "The Behemoth! Collective",
-        "img": "https://i.scdn.co/image/ab67616d0000b2739f3c116e36beab62bf7bc022",
-        "url": "https://open.spotify.com/track/39XZZ7sTlVKb4GR6rN2v5l"
+        "name": "Twelve Meters Apart",
+        "artist": "Meanetik",
+        "img": "https://i.scdn.co/image/ab67616d0000b2734978af3fa38c3382fb5f79c0",
+        "url": "https://open.spotify.com/track/285MrMIWHqzSVMpSJEXbHJ"
       },
       {
         "name": "Birsiney Hau Ki",
@@ -68,11 +68,6 @@
         "name": "The Behemoth! Collective",
         "img": "https://i.scdn.co/image/ab6761610000e5eb5ed01cdbb8495566fcddcbcd",
         "url": "https://open.spotify.com/artist/6HTXMXDCWGCb67hXXdRyFb"
-      },
-      {
-        "name": "Phil Collins",
-        "img": "https://i.scdn.co/image/ab6761610000e5ebe1b4af6dd9cad1b03d03218d",
-        "url": "https://open.spotify.com/artist/4lxfqrEsLX6N1N4OCSkILp"
       },
       {
         "name": "Alaina May",
@@ -90,29 +85,34 @@
         "url": "https://open.spotify.com/artist/2X2ErfWZbEsawLjylqXM3m"
       },
       {
+        "name": "Oasis",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb23a08396d484aa0e81d73527",
+        "url": "https://open.spotify.com/artist/2DaxqgrOhkeH0fpeiQq2f4"
+      },
+      {
         "name": "Drake",
         "img": "https://i.scdn.co/image/ab6761610000e5eb4293385d324db8558179afd9",
         "url": "https://open.spotify.com/artist/3TVXtAsR1Inumwj472S9r4"
       },
       {
-        "name": "Travis Scott",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb19c2790744c792d05570bb71",
-        "url": "https://open.spotify.com/artist/0Y5tJX1MQlPlqiwlOH1tJY"
+        "name": "M83",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb961ef259d6d8101edd2f80c0",
+        "url": "https://open.spotify.com/artist/63MQldklfxkjYDoUE4Tppz"
       },
       {
-        "name": "Nature Sounds",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb46e709609e25e8fa54637a3e",
-        "url": "https://open.spotify.com/artist/4NqS7DbPFYwZmniGHCPMpm"
+        "name": "Marlon Funaki",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb712c7cd98ae745930f1e86a6",
+        "url": "https://open.spotify.com/artist/3BcSXip92N0HwJRA9sVmP6"
+      },
+      {
+        "name": "TRAVEL BUREAU",
+        "img": "https://i.scdn.co/image/ab6761610000e5ebf5651d6e3c4a7369876bf33f",
+        "url": "https://open.spotify.com/artist/008OLJeMPEeLp6Rc1bcWAl"
       },
       {
         "name": "Coldplay",
         "img": "https://i.scdn.co/image/ab6761610000e5eb1ba8fc5f5c73e7e9313cc6eb",
         "url": "https://open.spotify.com/artist/4gzpq5DPGxSnKTe4SA8HAU"
-      },
-      {
-        "name": "M83",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb961ef259d6d8101edd2f80c0",
-        "url": "https://open.spotify.com/artist/63MQldklfxkjYDoUE4Tppz"
       }
     ]
   },
