@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T21:21:36.325Z",
+  "generatedAt": "2026-12-31T20:57:51.696Z",
   "spotify": {
     "tracks": [
       {
@@ -90,19 +90,9 @@
         "url": "https://open.spotify.com/artist/6nxWCVXbOlEVRexSbLsTer"
       },
       {
-        "name": "Meanetik",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb79daf574a7890f0817afcad8",
-        "url": "https://open.spotify.com/artist/1UgN7n2FZqB48m0Eh2w0HE"
-      },
-      {
         "name": "Travis Scott",
         "img": "https://i.scdn.co/image/ab6761610000e5eb19c2790744c792d05570bb71",
         "url": "https://open.spotify.com/artist/0Y5tJX1MQlPlqiwlOH1tJY"
-      },
-      {
-        "name": "Yndling",
-        "img": "https://i.scdn.co/image/ab6761610000e5eb5bf4462ddbece4c04f8126f0",
-        "url": "https://open.spotify.com/artist/2X2ErfWZbEsawLjylqXM3m"
       },
       {
         "name": "MF DOOM",
@@ -113,6 +103,16 @@
         "name": "Fernando Velázquez",
         "img": "https://i.scdn.co/image/ab6761610000e5eba34ebe53aa05869a4543ea6b",
         "url": "https://open.spotify.com/artist/2pElTJJ5D3ziEPyvZsW5eF"
+      },
+      {
+        "name": "Coldplay",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb1ba8fc5f5c73e7e9313cc6eb",
+        "url": "https://open.spotify.com/artist/4gzpq5DPGxSnKTe4SA8HAU"
+      },
+      {
+        "name": "3 Doors Down",
+        "img": "https://i.scdn.co/image/ab6761610000e5eb2064b57344edc592454c8090",
+        "url": "https://open.spotify.com/artist/2RTUTCvo6onsAnheUk3aL9"
       }
     ]
   },
@@ -140,6 +140,20 @@
       }
     ],
     "activity": [
+      {
+        "title": "Primal Fear",
+        "rating": "★★★★",
+        "poster": "https://a.ltrbxd.com/resized/film-poster/5/0/9/4/2/50942-primal-fear-0-600-0-900-crop.jpg?v=8e664558ef",
+        "link": "https://letterboxd.com/iipacii/film/primal-fear/",
+        "watchedDate": "Thu, 31 Dec 2026 13:27:47 +1300"
+      },
+      {
+        "title": "Tender Loving Care",
+        "rating": "★★★½",
+        "poster": "https://a.ltrbxd.com/resized/film-poster/1/2/5/7/3/9/7/1257397-tender-loving-care-2026-0-600-0-900-crop.jpg?v=c83d659d8d",
+        "link": "https://letterboxd.com/iipacii/film/tender-loving-care-2026/",
+        "watchedDate": "Thu, 31 Dec 2026 13:26:53 +1300"
+      },
       {
         "title": "Lawrence of Arabia",
         "rating": "★★★★★",
@@ -195,20 +209,6 @@
         "poster": "https://a.ltrbxd.com/resized/film-poster/9/0/3/8/8/9/903889-avengers-doomsday-0-600-0-900-crop.jpg?v=200498b411",
         "link": "https://letterboxd.com/iipacii/film/avengers-doomsday/1/",
         "watchedDate": "Fri, 25 Dec 2026 11:16:57 +1300"
-      },
-      {
-        "title": "Pendulum",
-        "rating": "★★½",
-        "poster": "https://a.ltrbxd.com/resized/film-poster/1/2/6/6/1/0/8/1266108-pendulum-2026-0-600-0-900-crop.jpg?v=e75410c6f6",
-        "link": "https://letterboxd.com/iipacii/film/pendulum-2026/",
-        "watchedDate": "Tue, 22 Dec 2026 15:51:15 +1300"
-      },
-      {
-        "title": "Avengers: Doomsday",
-        "rating": "★★★½",
-        "poster": "https://a.ltrbxd.com/resized/film-poster/9/0/3/8/8/9/903889-avengers-doomsday-0-600-0-900-crop.jpg?v=200498b411",
-        "link": "https://letterboxd.com/iipacii/film/avengers-doomsday/",
-        "watchedDate": "Fri, 18 Dec 2026 15:12:36 +1300"
       }
     ]
   },
